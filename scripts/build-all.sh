@@ -38,6 +38,6 @@ done
 if [[ -d dist/windows-x64 && -d dist/windows-x86 ]]; then
   cp dist/windows-x86/mvci_j2534_x86.dll dist/windows-x64/
 fi
-for d in dist/*/; do cp README.md docs/*.md "$d"; done
+for d in dist/*/; do cp README.md README.zh.md docs/*.md "$d"; done
 (cd dist && for d in */; do zip -qr "MiniVCI-RS-${d%/}.zip" "$d"; done)
 ls -la dist

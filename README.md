@@ -1,64 +1,62 @@
 # MiniVCI-RS
 
-用 Rust 重写的 XHorse **MINI-VCI** J2534 (v04.04) 驱动，支持跨平台编译、通过 **Tailscale** 远程使用设备，
-并能把远程设备作为本地 J2534 设备提供给 Techstream、FORScan 等诊断软件。
+English | [中文](README.zh.md)
 
-> 基于 [falcon35180/MVCI-J2534](https://github.com/falcon35180/MVCI-J2534) 的协议逆向，
-> 结构参考 [opta-j2534-rs](https://github.com/MCU-Innovations/opta-j2534-rs)，
-> 日志思路参考 [j2534-logger](https://github.com/joeyoravec/j2534-logger)，
-> 远程思路参考 [j2534-tcp](https://github.com/NOELV70/j2534-tcp)。架构见 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)。
+A Rust rewrite of the J2534 (v04.04) pass-thru driver for the XHorse **MINI-VCI**. It builds for every major platform,
+lets you use the device remotely over **Tailscale**, and presents a remote device to diagnostic software such as
+Techstream and FORScan as an ordinary local J2534 interface. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) (Chinese) for the design.
 
-## 组成
+## Components
 
-| 文件 | 说明 |
+| File | Purpose |
 |---|---|
-| `mvci_j2534_x86.dll` / `_x64.dll` / `_arm64.dll` | Windows J2534 驱动（Techstream 用 x86） |
-| `libmvci_j2534.so` / `.dylib` | Linux / macOS 版同名 API 库 |
-| `mvci-config` | 图形配置工具：选择 USB / 远程 / 转发模式、启动共享服务、注册驱动、开日志 |
-| `mvci-server` | 命令行共享服务（树莓派等无界面机器） |
+| `mvci_j2534_x86.dll` / `_x64.dll` / `_arm64.dll` | Windows J2534 driver (Techstream needs the x86 one) |
+| `libmvci_j2534.so` / `.dylib` | The same API for Linux / macOS |
+| `mvci-config` | GUI: choose USB / remote / forwarding mode, run the sharing server, register the driver, enable logging |
+| `mvci-server` | Command-line sharing server (headless boxes such as a Raspberry Pi) |
 
-## 快速上手
+## Quick start
 
-### 1. 本机直接用 USB MiniVCI（Windows）
-1. 安装 FTDI VCP 驱动，设备管理器里能看到 MiniVCI 的 COM 口。
-2. 解压 `MiniVCI-RS-windows-x64.zip`，右键 `install.cmd` 以管理员运行（复制到 `C:\Program Files\MiniVCI-RS` 并注册 32/64 位驱动）。
-3. 配置工具里“连接方式”选 **MiniVCI 本地 USB**，串口选“自动识别”或指定 COM 口，点 **测试设备**。
-4. 打开 Techstream，接口选择 **MiniVCI-RS J2534**。
+### 1. Local USB MiniVCI (Windows)
+1. Install the FTDI VCP driver so the MiniVCI shows up as a COM port in Device Manager.
+2. Unzip `MiniVCI-RS-windows-x64.zip` and run `install.cmd` as Administrator (copies to `C:\Program Files\MiniVCI-RS` and registers the 32- and 64-bit drivers).
+3. In the config tool choose **MiniVCI 本地 USB** (local USB), pick "auto-detect" or a COM port, and click **测试设备** (test device).
+4. Start Techstream and select the **MiniVCI-RS J2534** interface.
 
-### 2. 远程使用（Tailscale）
-两台机器都装好 Tailscale 并登录同一 tailnet。
+### 2. Remote use (Tailscale)
+Install Tailscale on both machines and sign in to the same tailnet.
 
-**插着 MiniVCI 的机器（服务端）**
-- 图形界面：配置工具 → 服务端 → 设备选“MiniVCI 本地 USB”→ 随机生成令牌 → 启动服务；或
-- 命令行：`mvci-server --device usb --bind tailscale --token <令牌>`
-- 树莓派开机自启：见 `packaging/linux/mvci-server.service`
+**Machine with the MiniVCI plugged in (server)**
+- GUI: config tool → Server tab → device "MiniVCI 本地 USB" → generate a token → start; or
+- CLI: `mvci-server --device usb --bind tailscale --token <token>`
+- Start on boot on a Raspberry Pi: see `packaging/linux/mvci-server.service`
 
-**跑诊断软件的机器（客户端）**
-1. 配置工具 → 客户端 → 连接方式选 **远程 TCP/IP (Tailscale)**。
-2. 点“列出 Tailscale 设备”选中服务端，或手填 `100.x.y.z` / MagicDNS 名称，端口 30534，填入令牌。
-3. 点 **测试设备**，能读到固件版本和电瓶电压即可。
-4. Techstream / FORScan 里照常选 **MiniVCI-RS J2534**。
+**Machine running the diagnostic software (client)**
+1. Config tool → Client tab → mode **远程 TCP/IP (Tailscale)** (remote).
+2. Click "list Tailscale devices" and pick the server, or type its `100.x.y.z` address / MagicDNS name; port 30534; enter the token.
+3. Click **test device**: you should see the firmware version and battery voltage.
+4. Select **MiniVCI-RS J2534** in Techstream / FORScan as usual.
 
-### 3. 其他模式
-- **转发第三方 J2534 DLL**：把调用转给其它厂商驱动并记录全部报文（相当于 j2534-logger），或在服务端把任何 J2534 设备共享到网络。
-- **回环测试 / 协议模拟器**：没有硬件时验证软件能否加载驱动、整条链路是否通。
-- **蓝牙 ELM327 / vLinker MC+**：已预留配置项和接口，后端尚未实现。
+### 3. Other modes
+- **Forward to another J2534 DLL**: pass every call to another vendor's driver while logging all traffic (like j2534-logger), or share any J2534 device over the network from the server.
+- **Loopback / protocol simulator**: check that software loads the driver and the whole chain works, without hardware.
+- **Bluetooth ELM327 / vLinker MC+**: config option and interface are reserved; the backend is not implemented yet.
 
-## 配置文件
+## Configuration
 
-所有组件共用一个 TOML 文件（配置工具写，DLL 每次 `PassThruOpen` 时读）：
+All components share one TOML file (written by the config tool, read by the DLL on every `PassThruOpen`):
 
 - Windows: `C:\ProgramData\MiniVCI-RS\config.toml`
 - macOS: `~/Library/Application Support/MiniVCI-RS/config.toml`
-- Linux: `~/.config/minivci-rs/config.toml` 或 `/etc/minivci-rs/config.toml`
-- 环境变量 `MVCI_J2534_CONFIG` 可覆盖
+- Linux: `~/.config/minivci-rs/config.toml` or `/etc/minivci-rs/config.toml`
+- Override with the `MVCI_J2534_CONFIG` environment variable
 
 ```toml
 mode = "remote"            # usb | remote | dll | elm327 | loopback | mvci-sim
 
 [usb.link]
 kind = "serial"
-port = "auto"              # 或 "COM5" / "/dev/ttyUSB0"
+port = "auto"              # or "COM5" / "/dev/ttyUSB0"
 baud = 115200
 
 [remote]
@@ -68,27 +66,35 @@ token = "..."
 
 [log]
 enabled = true
-level = "info"             # trace 会记录 MiniVCI 原始数据包
+level = "info"             # trace also records raw MINI-VCI packets
 ```
 
-## 编译
+## Building
 
 ```bash
-cargo test --workspace                       # 单元测试 + 通过 C ABI 加载 DLL 的集成测试
-scripts/build-all.sh                         # Linux 主机: Windows x86/x64 (mingw) + Linux x86/x64/arm64/armv7
-scripts/build-windows.ps1                    # Windows 主机: MSVC x86/x64/arm64
-scripts/build-macos.sh                       # macOS: arm64 + x86_64 通用二进制
+cargo test --workspace                       # unit tests + integration test that loads the DLL through its C ABI
+scripts/build-all.sh                         # Linux host: Windows x86/x64 (MinGW) + Linux x86/x64/arm64/armv7
+scripts/build-windows.ps1                    # Windows host: MSVC x86/x64/arm64
+scripts/build-macos.sh                       # macOS: arm64 + x86_64 universal binaries
 ```
-`Jenkinsfile` 在 Jenkins 上构建并测试全部平台（Linux Docker 节点、Windows 节点、可选 macOS 节点），说明见 [docs/JENKINS.md](docs/JENKINS.md)。
+The `Jenkinsfile` builds and tests every platform on Jenkins (Linux Docker node, Windows node, optional macOS node); see [docs/JENKINS.md](docs/JENKINS.md).
 
-32 位 Windows 的 stdcall 导出名已去修饰（MSVC 用 `.def`，MinGW 用 `--kill-at`），与 C 版 `mvci32.dll` 导出一致。
+On 32-bit Windows the stdcall export names are undecorated (`.def` file for MSVC, `--kill-at` for MinGW), matching the original C `mvci32.dll`.
 
-## 状态
+## Status
 
-- [x] MINI-VCI 协议全部命令（连接/读写/过滤器/周期报文/IOCTL/编程电压/版本）
-- [x] J2534 DLL 14 个函数，线程安全，调用日志
-- [x] TCP 远程 + Tailscale 地址发现 + 白名单 + 令牌
-- [x] 配置工具、驱动注册（注册表 / Linux manifest）
-- [ ] 真机验证（需要 MiniVCI 硬件 + Techstream 实测）
-- [ ] 蓝牙 ELM327 / vLinker MC+ 后端
-- [ ] 串口透传模式（远程 vLinker 给本地 FORScan 的 ELM 模式用）
+- [x] All MINI-VCI protocol commands (connect, read/write, filters, periodic messages, IOCTL, programming voltage, version)
+- [x] All 14 J2534 DLL functions, thread safe, with call logging
+- [x] TCP remoting + Tailscale address discovery + allow list + token
+- [x] Config tool and driver registration (Windows registry / Linux manifest)
+- [ ] Testing on real hardware (MiniVCI + Techstream)
+- [ ] Bluetooth ELM327 / vLinker MC+ backend
+- [ ] Raw serial passthrough mode (remote vLinker for FORScan's ELM mode)
+
+## Credits
+
+- [falcon35180/MVCI-J2534](https://github.com/falcon35180/MVCI-J2534): reverse-engineered MINI-VCI protocol and the C driver this implementation is based on.
+- [MCU-Innovations/opta-j2534-rs](https://github.com/MCU-Innovations/opta-j2534-rs): Rust J2534 driver framework; reference for the layering, 32-bit export handling and the Linux device manifest convention.
+- [joeyoravec/j2534-logger](https://github.com/joeyoravec/j2534-logger): idea for J2534 call logging.
+- [NOELV70/j2534-tcp](https://github.com/NOELV70/j2534-tcp): idea for carrying J2534 over TCP.
+- [tarequeh/DES](https://github.com/tarequeh/DES): DES code used by the C driver (this project uses RustCrypto `des` and checks that the results match).

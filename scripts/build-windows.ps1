@@ -9,7 +9,7 @@ foreach ($t in $map.Keys) {
     $a = $map[$t]; $d = "dist\MiniVCI-RS-windows-$a"; $o = "target\$t\release"
     New-Item -ItemType Directory -Force $d | Out-Null
     Copy-Item "$o\mvci_j2534.dll" "$d\mvci_j2534_$a.dll"
-    Copy-Item "$o\mvci-server.exe", "$o\mvci-config.exe", "packaging\windows\*", "README.md", "docs\*.md" $d
+    Copy-Item "$o\mvci-server.exe", "$o\mvci-config.exe", "packaging\windows\*", "README.md", "README.zh.md", "docs\*.md" $d
 }
 foreach ($a in "x64", "arm64") { Copy-Item "dist\MiniVCI-RS-windows-x86\mvci_j2534_x86.dll" "dist\MiniVCI-RS-windows-$a\" }
 Get-ChildItem dist -Directory | ForEach-Object {

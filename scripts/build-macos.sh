@@ -12,6 +12,6 @@ lipo -create -output $d/libmvci_j2534.dylib target/{aarch64,x86_64}-apple-darwin
 for b in mvci-server mvci-config; do
   lipo -create -output $d/$b target/{aarch64,x86_64}-apple-darwin/release/$b
 done
-cp README.md docs/*.md $d/
+cp README.md README.zh.md docs/*.md $d/
 (cd dist && zip -qry MiniVCI-RS-macos-universal.zip MiniVCI-RS-macos-universal)
 echo "built $d"
