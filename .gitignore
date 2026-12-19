@@ -1,2 +1,66 @@
-/target
-/dist
+# ── Rust / Cargo ──────────────────────────────────────────────
+/target/
+**/target/
+**/*.rs.bk
+*.pdb
+
+# ── 打包输出 / 成品应用 (由 scripts/ 和 Jenkins 生成，不进仓库) ──
+/dist/
+/out/
+/release/
+/artifacts/
+*.zip
+*.7z
+*.tar.gz
+*.msi
+*.bundle
+
+# 编译出的驱动和程序
+*.dll
+*.so
+*.so.*
+*.dylib
+*.exe
+*.lib
+*.exp
+*.a
+*.o
+*.obj
+
+# 配置工具导出的注册表文件、本地测试配置
+/minivci-rs-*.reg
+/config.toml
+*.local.toml
+.env
+.env.*
+
+# ── 日志 / 抓包 ───────────────────────────────────────────────
+*.log
+mvci-j2534.log
+*.pcap
+*.pcapng
+
+# ── IDE / 编辑器 ──────────────────────────────────────────────
+.idea/
+*.iml
+.vscode/
+!.vscode/extensions.json
+.vs/
+*.suo
+*.user
+*.swp
+*.swo
+*~
+.fleet/
+.zed/
+
+# ── 系统文件 ──────────────────────────────────────────────────
+.DS_Store
+._*
+Thumbs.db
+ehthumbs.db
+desktop.ini
+$RECYCLE.BIN/
+
+# ── Jenkins / CI 本地残留 ─────────────────────────────────────
+.cargo-cache/
