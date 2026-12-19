@@ -79,7 +79,7 @@ scripts/build-all.sh                         # Linux 主机: Windows x86/x64 (mi
 scripts/build-windows.ps1                    # Windows 主机: MSVC x86/x64/arm64
 scripts/build-macos.sh                       # macOS: arm64 + x86_64 通用二进制
 ```
-`.github/workflows/build.yml` 在 GitHub Actions 上构建并测试全部平台。
+`Jenkinsfile` 在 Jenkins 上构建并测试全部平台（Linux Docker 节点、Windows 节点、可选 macOS 节点），说明见 [docs/JENKINS.md](docs/JENKINS.md)。
 
 32 位 Windows 的 stdcall 导出名已去修饰（MSVC 用 `.def`，MinGW 用 `--kill-at`），与 C 版 `mvci32.dll` 导出一致。
 

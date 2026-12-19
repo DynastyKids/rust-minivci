@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build every artifact that can be produced from a Linux host and stage
 # them under dist/<platform>/.  macOS and Windows-MSVC/ARM64 builds are done
-# natively by .github/workflows/build.yml (or scripts/build-windows.ps1 /
+# natively by the Jenkinsfile stages (scripts/build-windows.ps1 /
 # scripts/build-macos.sh on those machines).
 #
 # Prerequisites (Ubuntu/Debian):
@@ -38,6 +38,6 @@ done
 if [[ -d dist/windows-x64 && -d dist/windows-x86 ]]; then
   cp dist/windows-x86/mvci_j2534_x86.dll dist/windows-x64/
 fi
-cp README.md docs/*.md dist/ 2>/dev/null || true
+for d in dist/*/; do cp README.md docs/*.md "$d"; done
 (cd dist && for d in */; do zip -qr "MiniVCI-RS-${d%/}.zip" "$d"; done)
 ls -la dist
