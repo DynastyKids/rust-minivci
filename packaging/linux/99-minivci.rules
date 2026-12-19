@@ -1,0 +1,2 @@
+# XHorse MINI-VCI (FTDI FT232R, USB description "M-VCI"): give the dialout group access
+SUBSYSTEM=="tty", ATTRS{idVendor}=="0403", ATTRS{product}=="M-VCI", MODE="0660", GROUP="dialout", SYMLINK+="minivci"

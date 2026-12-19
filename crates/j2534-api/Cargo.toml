@@ -1,0 +1,16 @@
+[package]
+name = "j2534-api"
+description = "SAE J2534-1 v04.04 types, constants, the PassThru trait and generic backends"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+default = ["dll"]
+# Load a third-party J2534 DLL/SO and forward calls to it (passthrough / logger mode)
+dll = ["dep:libloading"]
+
+[dependencies]
+serde.workspace = true
+log.workspace = true
+libloading = { version = "0.8", optional = true }

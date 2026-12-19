@@ -1,0 +1,12 @@
+[package]
+name = "mvci-driver"
+description = "XHorse MINI-VCI (and clones) wire protocol and J2534 backend, ported from falcon35180/MVCI-J2534"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+j2534-api = { path = "../j2534-api", default-features = false }
+vci-link = { path = "../vci-link" }
+log.workspace = true
+des = "0.8"

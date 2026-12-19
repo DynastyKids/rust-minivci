@@ -1,0 +1,13 @@
+[package]
+name = "mvci-server"
+description = "Share a local MINI-VCI (or any J2534 device) over TCP / Tailscale"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+vci-host = { path = "../../crates/vci-host" }
+vci-link = { path = "../../crates/vci-link" }
+j2534-net = { path = "../../crates/j2534-net" }
+log.workspace = true
+clap = { version = "4", features = ["derive"] }

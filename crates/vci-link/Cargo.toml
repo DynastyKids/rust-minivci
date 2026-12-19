@@ -1,0 +1,16 @@
+[package]
+name = "vci-link"
+description = "Byte-stream links to vehicle interfaces: USB serial (FTDI/CDC), Bluetooth SPP, raw TCP; BLE reserved"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+default = []
+# Reserved: Bluetooth Low Energy (e.g. vLinker MC+ BLE variants) via btleplug.
+ble = []
+
+[dependencies]
+log.workspace = true
+serde.workspace = true
+serialport = { version = "4", default-features = false }

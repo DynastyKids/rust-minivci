@@ -1,0 +1,18 @@
+[package]
+name = "vci-host"
+description = "Shared host-side plumbing: config file, backend factory, file logger, driver registration"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+j2534-api = { path = "../j2534-api" }
+vci-link = { path = "../vci-link" }
+mvci-driver = { path = "../mvci-driver" }
+j2534-net = { path = "../j2534-net" }
+serde.workspace = true
+toml.workspace = true
+log.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+winreg = "0.52"

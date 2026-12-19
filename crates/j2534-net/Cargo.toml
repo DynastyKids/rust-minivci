@@ -1,0 +1,14 @@
+[package]
+name = "j2534-net"
+description = "J2534-over-TCP remoting: wire protocol, client backend, server, Tailscale helpers"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+j2534-api = { path = "../j2534-api", default-features = false }
+serde.workspace = true
+bincode.workspace = true
+log.workspace = true
+serde_json = "1"
+if-addrs = "0.13"

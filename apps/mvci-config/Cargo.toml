@@ -1,0 +1,21 @@
+[package]
+name = "mvci-config"
+description = "MiniVCI-RS configuration UI: pick USB / remote (Tailscale) / forwarded device, run the server, register the J2534 driver"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "mvci-config"
+path = "src/main.rs"
+
+[dependencies]
+vci-host = { path = "../../crates/vci-host" }
+vci-link = { path = "../../crates/vci-link" }
+j2534-net = { path = "../../crates/j2534-net" }
+j2534-api = { path = "../../crates/j2534-api" }
+log.workspace = true
+eframe = { version = "0.38", default-features = false, features = ["default_fonts", "glow", "x11", "wayland"] }
+
+[build-dependencies]
+embed-manifest = "1.5"

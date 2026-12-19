@@ -1,0 +1,15 @@
+[Unit]
+Description=MiniVCI-RS J2534 server (shares the MINI-VCI over Tailscale)
+After=network-online.target tailscaled.service
+Wants=network-online.target
+
+[Service]
+# Edit the token. --bind tailscale waits for the Tailscale address.
+ExecStart=/usr/local/bin/mvci-server --device usb --bind tailscale --token CHANGE-ME
+Restart=always
+RestartSec=5
+SupplementaryGroups=dialout
+DynamicUser=yes
+
+[Install]
+WantedBy=multi-user.target

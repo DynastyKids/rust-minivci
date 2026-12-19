@@ -1,0 +1,18 @@
+[package]
+name = "mvci-j2534"
+description = "J2534 v04.04 pass-thru library (DLL / .so / .dylib) for MINI-VCI, remote (TCP) and forwarded devices"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "mvci_j2534"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+j2534-api = { path = "../j2534-api" }
+vci-host = { path = "../vci-host" }
+log.workspace = true
+
+[dev-dependencies]
+j2534-net = { path = "../j2534-net" }
